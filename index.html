@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b4d"><meta name="description" content="Gestor local y cifrado de cuentas personales">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Cl@ves</title>
+<style>
+:root{color-scheme:light;--navy:#172b4d;--blue:#2456a6;--ink:#172033;--muted:#667085;--line:#e4e8ef;--bg:#f4f6fa;--card:#fff;--green:#147d54;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 18px;position:sticky;top:0;z-index:5;box-shadow:0 3px 14px #10213b24}
+.brand{display:flex;align-items:center;gap:12px;max-width:760px;margin:auto}.brand img{width:42px;height:42px}.brand h1{font-size:23px;margin:0;letter-spacing:.2px}.brand small{display:block;color:#cbd5e1;font-size:12px}
+main{max-width:760px;margin:0 auto;padding:18px 15px 40px}.panel,.entry{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 2px 8px #172b4d08}
+h2{font-size:19px;margin:0 0 10px}p{line-height:1.45;color:var(--muted)}label{display:block;font-weight:650;font-size:13px;margin:12px 0 6px}
+input,select,textarea{width:100%;border:1px solid #cbd3df;border-radius:11px;padding:13px;font:inherit;background:#fff;color:var(--ink);min-height:48px}
+button,.filebtn{border:0;border-radius:11px;padding:12px 15px;background:var(--blue);color:#fff;font:650 14px system-ui;cursor:pointer;min-height:44px}
+button.secondary{background:#eaf0fa;color:#1c3e72}button.danger{background:#fff0ee;color:var(--red)}button.ghost{background:transparent;color:var(--blue);padding:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.searchrow{display:flex;gap:8px;align-items:center}.searchrow input{flex:1}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px}.owner{font-size:12px;background:#edf2fb;color:#234a86;border-radius:20px;padding:5px 10px;font-weight:700;white-space:nowrap}
+.site{font-weight:750;font-size:17px}.field{margin-top:12px}.field .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}.value{display:flex;gap:8px;align-items:center;margin-top:4px}.value code{font:14px ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;flex:1}.value button{min-height:34px;padding:7px 10px;font-size:12px}
+.count{color:var(--muted);font-size:13px;margin:10px 2px}.hidden{display:none!important}.note{font-size:12px;color:var(--muted)}.error{color:var(--red);font-size:13px}.success{color:var(--green);font-size:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{flex:1}
+details summary{font-weight:700;cursor:pointer;padding:8px 0}.empty{text-align:center;padding:35px 12px;color:var(--muted)}
+footer{text-align:center;color:#8a94a6;font-size:11px;padding:16px}
+#lockscreen{max-width:460px;margin:7vh auto;padding:18px}
+</style></head>
+<body>
+<header><div class="brand"><img src="icon.svg" alt=""><div><h1>Cl@ves</h1><small>Tu buscador privado de cuentas</small></div></div></header>
+<main>
+<section id="lockscreen" class="panel">
+ <h2 id="lockTitle">Crear contraseña maestra</h2>
+ <p id="lockText">La base de datos se cifrará en este dispositivo. La contraseña maestra no se guarda ni se puede recuperar.</p>
+ <label for="master">Contraseña maestra</label><input id="master" type="password" autocomplete="current-password" placeholder="Al menos 12 caracteres">
+ <div id="confirmWrap"><label for="confirm">Repite la contraseña</label><input id="confirm" type="password" autocomplete="new-password"></div>
+ <div class="actions"><button id="unlockBtn">Crear bóveda</button></div><p id="lockMsg" class="note"></p>
+</section>
+<section id="vault" class="hidden">
+ <div class="panel">
+  <div class="meta"><h2>Buscar un sitio</h2><span id="total" class="owner">0 cuentas</span></div>
+  <div class="searchrow"><input id="query" type="search" placeholder="Ej. Amazon, BBVA, Netflix…" autocomplete="off"><button id="clear" class="secondary">Limpiar</button></div>
+  <label for="ownerFilter">Filtrar por propietario</label><select id="ownerFilter"><option value="">Todos los propietarios</option></select>
+  <div id="count" class="count">Importa el archivo de datos para empezar.</div>
+ </div>
+ <div id="results"></div>
+ <details class="panel"><summary>Administrar Cl@ves</summary>
+  <p>Importa el archivo de registros. Se cifrará antes de guardarse en el almacenamiento local.</p>
+  <label class="filebtn" for="importFile">Seleccionar archivo de importación JSON</label><input id="importFile" type="file" accept=".json,application/json">
+  <div class="actions"><button id="addBtn" class="secondary">Añadir cuenta</button><button id="exportBtn" class="secondary">Exportar copia cifrada</button><button id="lockBtn" class="danger">Bloquear bóveda</button></div>
+  <p class="note">La copia exportada está cifrada. Guárdala en un lugar seguro. Si olvidas la contraseña maestra, no podremos recuperar los datos.</p>
+  <label class="filebtn" for="backupFile">Restaurar copia cifrada</label><input id="backupFile" type="file" accept=".claves,application/json">
+  <p id="adminMsg" class="note"></p>
+ </details>
+</section>
+<footer>Cl@ves · almacenamiento local cifrado · sin cuenta ni servidor</footer>
+</main>
+<script>
+'use strict';
+const DB='claves-vault-v1', STORE='vault', ITER=310000;
+let db, key=null, rows=[], isSetup=false;
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>{db=r.result;resolve()};r.onerror=()=>reject(r.error)})}
+function getConfig(){return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).get('data');r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}
+function putConfig(v){return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(v,'data');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+function bytes(n){return crypto.getRandomValues(new Uint8Array(n))}
+function b64(a){return btoa(String.fromCharCode(...a))}
+function un64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function derive(pass,salt){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptData(data){const iv=bytes(12),plain=new TextEncoder().encode(JSON.stringify(data));const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);return {v:1,salt:currentSalt,iv:b64(iv),cipher:b64(new Uint8Array(cipher))}}
+let currentSalt;
+async function save(){await putConfig(await encryptData(rows));render()}
+async function decryptConfig(c,k){const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(c.iv)},k,un64(c.cipher));return JSON.parse(new TextDecoder().decode(plain))}
+function norm(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function init(){await openDB();const c=await getConfig();isSetup=!!c;$('lockTitle').textContent=isSetup?'Desbloquear Cl@ves':'Crear contraseña maestra';$('lockText').textContent=isSetup?'Introduce tu contraseña maestra para abrir la bóveda cifrada.':'Elige una contraseña maestra larga y única. Se cifra la bóveda en este dispositivo; la contraseña no se guarda.';$('confirmWrap').classList.toggle('hidden',isSetup);$('unlockBtn').textContent=isSetup?'Desbloquear':'Crear bóveda'}
+$('unlockBtn').addEventListener('click',async()=>{const p=$('master').value;const msg=$('lockMsg');msg.textContent='';if(p.length<12){msg.textContent='Utiliza al menos 12 caracteres.';msg.className='error';return}try{if(isSetup){if(p!==$('confirm').value){msg.textContent='Las contraseñas no coinciden.';msg.className='error';return}currentSalt=bytes(16);key=await derive(p,currentSalt);rows=[];await save()}else{const c=await getConfig();currentSalt=un64(c.salt);key=await derive(p,currentSalt);rows=await decryptConfig(c,key)}$('master').value='';$('confirm').value='';$('lockscreen').classList.add('hidden');$('vault').classList.remove('hidden');populateOwners();render()}catch(e){key=null;msg.textContent='No se pudo abrir. Comprueba la contraseña maestra.';msg.className='error'}});
+function populateOwners(){const sel=$('ownerFilter'),v=sel.value;const owners=[...new Set(rows.map(r=>r.owner||'Sin propietario'))].sort((a,b)=>a.localeCompare(b,'es'));sel.innerHTML='<option value="">Todos los propietarios</option>'+owners.map(o=>`<option>${esc(o)}</option>`).join('');sel.value=v}
+function render(){const q=norm($('query').value),owner=$('ownerFilter').value;const found=rows.map((r,i)=>({...r,_i:i})).filter(r=>(!owner||r.owner===owner)&&(!q||norm([r.site,r.username,r.owner].join(' ')).includes(q))).sort((a,b)=>a.site.localeCompare(b.site,'es')||a.owner.localeCompare(b.owner,'es'));$('total').textContent=rows.length+' cuentas';$('count').textContent=found.length+' resultado(s)'+(q?' para «'+$('query').value+'»':'');$('results').innerHTML=found.length?found.map(r=>`<article class="entry"><div class="meta"><div class="site">${esc(r.site)}</div><span class="owner">${esc(r.owner||'Sin propietario')}</span></div><div class="field"><div class="k">Usuario</div><div class="value"><code>${esc(r.username||'—')}</code><button class="secondary" data-copy="${r._i}" data-field="username">Copiar</button></div></div><div class="field"><div class="k">Contraseña / entrada</div><div class="value"><code id="pw-${r._i}">••••••••••</code><button class="secondary" data-show="${r._i}">Mostrar</button><button class="secondary" data-copy="${r._i}" data-field="password">Copiar</button></div></div><div class="actions"><button class="secondary" data-edit="${r._i}">Editar</button><button class="danger" data-delete="${r._i}">Eliminar</button></div></article>`).join(''):'<div class="panel empty">No hay coincidencias. Prueba otro nombre de sitio o cambia el propietario.</div>'}
+$('query').addEventListener('input',render);$('ownerFilter').addEventListener('change',render);$('clear').onclick=()=>{$('query').value='';$('ownerFilter').value='';render()};
+$('results').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const i=Number(b.dataset.copy??b.dataset.show??b.dataset.edit??b.dataset.delete);if(!Number.isInteger(i)||!rows[i])return;if(b.dataset.copy){await navigator.clipboard.writeText(rows[i][b.dataset.field]||'');b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1100)}else if(b.dataset.show!==undefined){const el=$('pw-'+i);const visible=el.textContent!=='••••••••••';el.textContent=visible?'••••••••••':(rows[i].password||'—');b.textContent=visible?'Mostrar':'Ocultar'}else if(b.dataset.edit!==undefined){editRow(i)}else if(b.dataset.delete!==undefined){if(confirm('¿Eliminar esta cuenta?')){rows.splice(i,1);await save();populateOwners()}}});
+function editRow(i=null){const r=i===null?{site:'',username:'',password:'',owner:'Roberto'}:rows[i];const site=prompt('Sitio:',r.site);if(site===null)return;const username=prompt('Usuario:',r.username||'');if(username===null)return;const password=prompt('Contraseña o nota de acceso:',r.password||'');if(password===null)return;const owners=['Roberto','Raquel','Suegros','Pedro','Petit','Anita','Gordos','Otras cuentas','Cristi'];const owner=prompt('Propietario ('+owners.join(', ')+'):',r.owner||'Roberto');if(owner===null)return;const item={site:site.trim(),username,password,owner:owner.trim()||'Sin propietario'};if(!item.site){alert('El sitio es obligatorio.');return}if(i===null)rows.push(item);else rows[i]=item;save().then(populateOwners)}
+$('addBtn').onclick=()=>editRow();$('lockBtn').onclick=()=>{key=null;rows=[];$('results').innerHTML='';$('vault').classList.add('hidden');$('lockscreen').classList.remove('hidden');$('master').value='';$('lockMsg').textContent='Bóveda bloqueada.'};
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(obj.format!=='claves-import-v1'||!Array.isArray(obj.records))throw Error('Formato no reconocido');if(!confirm('Se van a importar '+obj.records.length+' registros. ¿Añadirlos a la bóveda actual?'))return;rows.push(...obj.records);await save();populateOwners();$('adminMsg').textContent='Importación completada: '+obj.records.length+' registros cifrados.';$('adminMsg').className='success'}catch(err){$('adminMsg').textContent='No se pudo importar: '+err.message;$('adminMsg').className='error'}e.target.value=''});
+$('exportBtn').onclick=async()=>{const c=await getConfig();const blob=new Blob([JSON.stringify(c)],{type:'application/json'});download(blob,'claves-copia-cifrada.claves')};
+$('backupFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const c=JSON.parse(await f.text());const restored=await decryptConfig(c,key);if(!Array.isArray(restored))throw Error('Copia no válida');if(!confirm('¿Sustituir la bóveda actual por la copia?'))return;currentSalt=un64(c.salt);rows=restored;await putConfig(c);populateOwners();render();$('adminMsg').textContent='Copia restaurada.'}catch(err){$('adminMsg').textContent='No se pudo restaurar: '+err.message;$('adminMsg').className='error'}e.target.value=''});
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+init().catch(e=>{$('lockMsg').textContent='Error al iniciar el almacenamiento local: '+e.message});
+</script></body></html>

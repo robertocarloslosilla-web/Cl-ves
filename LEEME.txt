@@ -1,0 +1,16 @@
+CL@VES — Android PWA
+
+1. Sube el contenido de esta carpeta a un hosting HTTPS estático (por ejemplo, un sitio privado de GitHub Pages o Netlify). No incluyas el JSON de importación en el hosting.
+2. Abre la URL HTTPS desde Chrome en Android > menú ⋮ > Instalar aplicación / Añadir a pantalla de inicio.
+3. Abre Cl@ves y crea una contraseña maestra larga y única (mínimo 12 caracteres).
+4. En Administrar Cl@ves > Seleccionar archivo de importación JSON, selecciona claves_importacion.json.
+5. Tras comprobar la importación, elimina el archivo JSON sin cifrar de Descargas y de cualquier carpeta compartida.
+6. Exporta periódicamente una copia cifrada y guárdala en un lugar seguro.
+
+SEGURIDAD
+- Los registros se cifran en el navegador mediante AES-256-GCM y una clave derivada con PBKDF2-SHA-256 (310.000 iteraciones).
+- La contraseña maestra no se almacena. Si se pierde, la bóveda no se puede recuperar.
+- No hay sincronización ni servidor de contraseñas.
+- El archivo JSON de importación contiene credenciales sin cifrar. No lo compartas ni lo alojes en la web.
+- La protección depende también del bloqueo del móvil, de la seguridad del dispositivo y del navegador. Esta PWA no sustituye una auditoría de seguridad profesional.
+- Recomendación: cambiar las contraseñas reales que hayan quedado expuestas en documentos compartidos.
